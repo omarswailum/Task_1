@@ -70,7 +70,26 @@ export async function createPerk(req, res, next) {
 // TODO
 // Update an existing perk by ID and validate only the fields that are being updated 
 export async function updatePerk(req, res, next) {
+  try{
+  const{id} = req.params;
+  const updates = req.body;
+  const perk = await Perk.findById(id);
+  if(!perk){
+    return res.status(404).json({message : 'Perk not found'});
+  }
   
+  Object.keys(updates).forEach(key=>{
+    perk[key] = updates[key];
+
+  });
+  await perk.validate();
+  await perk.save();
+
+  res.status(200).json(perk);
+} catch (err) {
+    if (err.code === 11000) return res.status(409).json({ message: 'Duplicate perk for this merchant' });
+    next(err);
+}
 }
 
 
@@ -82,3 +101,4 @@ export async function deletePerk(req, res, next) {
     res.json({ ok: true });
   } catch (err) { next(err); }
 }
+
